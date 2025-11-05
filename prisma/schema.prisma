@@ -1,0 +1,43 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// Modelo: Dueños/Propietarios
+model Propietario {
+  id        Int       @id @default(autoincrement())
+  nombre    String    @db.VarChar(100)
+  dni       String    @unique @db.VarChar(255) 
+  tokenAuth String?   @map("token_auth") @db.VarChar(255)
+  
+  // Relación 1-a-N: Un Propietario tiene muchas Mascotas
+  mascotas  Mascota[]
+
+  @@map("propietarios")
+}
+
+// Modelo: Mascotas
+model Mascota {
+  id              Int     @id @default(autoincrement())
+  nombre          String  @db.VarChar(100)
+  raza            String? @db.VarChar(100)
+  edad            Int?
+  color           String? @db.VarChar(50)
+  peso            Decimal? @db.Decimal(5, 2)
+
+  // Campo de Relación N-a-1: Muchas mascotas pertenecen a un dueño
+  propietarioId   Int     @map("propietario_id") // Clave foránea
+  propietario     Propietario @relation(fields: [propietarioId], references: [id])
+
+  @@map("mascotas") // Mapea este modelo a la tabla 'mascotas' en MySQL
+}
