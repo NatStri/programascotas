@@ -3,11 +3,11 @@
   "version": "1.0.0",
   "description": "",
   "main": "server.js",
-  "scripts": {
-    "start": "node server.js",
-    "dev": "nodemon app/server.js",
-    "migrate": "cross-env DATABASE_URL=\"$(Get-Content ./.env | Select-String -Pattern '^DATABASE_URL=' | ForEach-Object { $_ -replace 'DATABASE_URL=\"', '' -replace '\"', '' })\" npx prisma migrate dev"
-  },
+ "scripts": {
+  "start": "node app/server.js",
+  "dev": "nodemon app/server.js",
+  "migrate": "cross-env DATABASE_URL=\"$(Get-Content ./.env | Select-String -Pattern '^DATABASE_URL=' | ForEach-Object { $_ -replace 'DATABASE_URL=\"', '' -replace '\"', '' })\" npx prisma migrate dev"
+},
   "keywords": [],
   "author": "",
   "license": "ISC",

@@ -6,6 +6,7 @@ const jwt = require('jsonwebtoken');
 require('dotenv').config();
 
 const JWT_SECRET = process.env.JWT_SECRET;
+console.log("🧩 JWT_SECRET:", JWT_SECRET);
 const BCRYPT_SALT_ROUNDS = parseInt(process.env.BCRYPT_SALT_ROUNDS, 10);
 
 exports.crearPropietario = async (req, res) => {
@@ -40,46 +41,33 @@ exports.crearPropietario = async (req, res) => {
 };
 
 exports.loginPropietario = async (req, res) => {
+  try {
+    console.log("🔍 Body recibido:", req.body); // <--- agrega esto
     const { dni } = req.body;
 
-    if (!dni) {
-        return res.status(400).json({ message: 'DNI requerido.' });
-    }
+    const propietarios = await prisma.propietario.findMany();
+    console.log("📋 Propietarios en la base de datos:", propietarios); // <--- y esto
 
-    try {
-        const propietarios = await prisma.propietario.findMany({
-            select: { id: true, dni: true, nombre: true }
-        });
-        
-        let propietarioEncontrado = null;
-
-        for (const prop of propietarios) {
-            const match = await bcrypt.compare(dni.toString(), prop.dni);
-            if (match) {
-                propietarioEncontrado = prop;
-                break;
-            }
-        }
-
-        if (!propietarioEncontrado) {
-            return res.status(401).json({ message: 'Credenciales inválidas.' });
-        }
-
+    for (let propietario of propietarios) {
+      const match = await bcrypt.compare(dni, propietario.dni);
+      if (match) {
         const token = jwt.sign(
-            { id: propietarioEncontrado.id, dni: dni }, 
-            JWT_SECRET, 
-            { expiresIn: '1h' } 
+          { propietarioId: propietario.id },
+          process.env.JWT_SECRET,
+          { expiresIn: '1h' }
         );
-
-        res.json({ 
-            message: 'Login exitoso', 
-            token: token,
-            propietario_id: propietarioEncontrado.id,
-            nombre: propietarioEncontrado.nombre
+        return res.json({
+          message: "Login exitoso",
+          token,
+          propietario_id: propietario.id,
+          nombre: propietario.nombre,
         });
-
-    } catch (error) {
-        console.error('Error durante el login:', error);
-        res.status(500).json({ message: 'Error interno del servidor.' });
+      }
     }
-};
+
+    return res.status(401).json({ message: "DNI incorrecto" });
+  } catch (error) {
+    console.error("💥 Error en loginPropietario:", error); // <--- y esto
+    res.status(500).json({ message: "Error interno del servidor." });
+  }
+}
